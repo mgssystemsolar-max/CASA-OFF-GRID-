@@ -1,0 +1,296 @@
+import os
+from weasyprint import HTML
+
+# Create the full HTML structure following the EXACT user table of contents.
+html_content = """<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>MANUAL COMPLETO DE DIMENSIONAMENTO SOLAR OFF-GRID, ON-GRID E HÍBRIDO</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 25mm 20mm;
+            @bottom-right {
+                content: "Página " counter(page);
+                font-family: Arial, sans-serif;
+                font-size: 9pt;
+                color: #555;
+            }
+            @bottom-left {
+                content: "MgS System Solar | CNPJ: 62.612.258/0001-04";
+                font-family: Arial, sans-serif;
+                font-size: 9pt;
+                color: #555;
+            }
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .cover-page {
+            page-break-after: always;
+            height: 100%;
+            text-align: center;
+            padding-top: 30mm;
+        }
+
+        .cover-logo {
+            font-size: 20pt;
+            font-weight: bold;
+            color: #d35400; /* Solar Orange */
+            margin-bottom: 20mm;
+        }
+
+        .cover-title {
+            font-size: 28pt;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10mm;
+            line-height: 1.3;
+        }
+        
+        .cover-subtitle {
+            font-size: 14pt;
+            color: #7f8c8d;
+            margin-bottom: 30mm;
+        }
+
+        .cover-author-box {
+            border: 2px solid #34495e;
+            padding: 20px;
+            margin: 0 auto;
+            width: 70%;
+            text-align: left;
+        }
+
+        .cover-author {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .cover-info {
+            font-size: 12pt;
+            color: #34495e;
+            margin-top: 5px;
+        }
+
+        .toc-page {
+            page-break-after: always;
+        }
+        
+        .toc-title {
+            font-size: 20pt;
+            font-weight: bold;
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 18pt;
+            color: #d35400;
+            border-bottom: 2px solid #d35400;
+            padding-bottom: 5px;
+            margin-top: 40px;
+            page-break-before: always;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 14pt;
+            color: #2980b9;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #2980b9;
+        }
+
+        p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+        
+        .formula {
+            background-color: #ecf0f1;
+            padding: 15px;
+            text-align: center;
+            font-size: 13pt;
+            font-weight: bold;
+            margin: 20px 0;
+            border-radius: 5px;
+            border: 1px solid #bdc3c7;
+        }
+
+        .info-box {
+            background-color: #f9fbed;
+            border-left: 5px solid #f1c40f;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #bdc3c7;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+        }
+        tr:nth-child(even) { background-color: #f2f2f2; }
+
+    </style>
+</head>
+<body>
+
+    <div class="cover-page">
+        <div class="cover-logo">MgS System Solar</div>
+        <div class="cover-title">MANUAL COMPLETO DE DIMENSIONAMENTO SOLAR OFF-GRID, ON-GRID E HÍBRIDO</div>
+        <div class="cover-subtitle">Fundamentos, Projetos e Integração com Armazenamento em Baterias</div>
+        
+        <div class="cover-author-box">
+            <div class="cover-author">Autor: Márcio Gonçalves da Silva</div>
+            <div class="cover-info">Técnico em Eletrotécnica – Projetista e Integrador Solar</div>
+            <div class="cover-info">Empresa: MgS SYSTEM SOLAR</div>
+            <div class="cover-info">CNPJ: 62.612.258/0001-04</div>
+            <div class="cover-info">Contato: (88) 98836-0143</div>
+            <div class="cover-info">Local: Juazeiro do Norte, CE</div>
+        </div>
+    </div>
+
+    <div class="toc-page">
+        <div class="toc-title">SUMÁRIO GERAL DA OBRA</div>
+        <p><strong>MÓDULO 1 – FUNDAMENTOS DA ENERGIA SOLAR</strong><br>
+        Capítulo 1 – Introdução à Energia Solar Fotovoltaica<br>
+        Capítulo 2 – Conceitos de Eletricidade Aplicados ao Solar<br>
+        Capítulo 3 – Corrente Contínua e Corrente Alternada<br>
+        Capítulo 4 – Potência, Energia e Fator de Potência</p>
+
+        <p><strong>MÓDULO 2 – RECURSO SOLAR</strong><br>
+        Capítulo 5 – Irradiação Solar<br>
+        Capítulo 6 – Horas de Sol Pico (HSP)<br>
+        Capítulo 7 – Tabelas de HSP do Ceará<br>
+        Capítulo 8 – Mês Crítico de Dimensionamento</p>
+
+        <p><strong>MÓDULO 3 – LEVANTAMENTO DE CARGAS</strong><br>
+        Capítulo 9 – Inventário de Equipamentos<br>
+        Capítulo 10 – Consumo Diário<br>
+        Capítulo 11 – Consumo Mensal<br>
+        Capítulo 12 – Cargas Indutivas e Picos de Partida</p>
+
+        <p><strong>MÓDULO 4 – DIMENSIONAMENTO DE BATERIAS</strong><br>
+        Capítulo 13 a 22 – Baterias, Química (Chumbo, Lítio), DoD, Autonomia e Bancos 12V/24V/48V</p>
+
+        <p><strong>MÓDULO 5 – DIMENSIONAMENTO DOS MÓDULOS</strong><br>
+        Capítulo 23 a 27 – Associação de Módulos e Correção Térmica</p>
+
+        <p><strong>MÓDULO 6 – CONTROLADORES DE CARGA</strong><br>
+        Capítulo 28 a 32 – PWM vs MPPT, Cálculo de Corrente e Tensão VOC</p>
+
+        <p><strong>MÓDULO 7 – INVERSORES OFF-GRID, ON-GRID E HÍBRIDOS</strong><br>
+        Capítulo 33 a 37 – Ondas Senoidais, Potência de Surto e Topologias de Inversão</p>
+
+        <p><strong>MÓDULO 8, 9 e 10 – CABOS, PROTEÇÕES, DIAGRAMAS E ESTUDOS DE CASO</strong></p>
+    </div>
+
+    <h1>MÓDULO 1 – FUNDAMENTOS DA ENERGIA SOLAR</h1>
+    
+    <h2>Capítulo 1 – Introdução à Energia Solar Fotovoltaica (On-Grid, Off-Grid e Híbrido)</h2>
+    <p>A energia solar fotovoltaica baseia-se no efeito fotoelétrico. Diferenciamos três arranjos primordiais para a engenharia:</p>
+    <ul>
+        <li><strong>On-Grid (Conectado à Rede):</strong> O inversor sincroniza com a rede da concessionária. Funciona sem baterias e injeta excedentes na rede para gerar créditos de energia. Por norma de segurança (anti-ilhamento), o inversor se desliga caso a rede pública falhe.</li>
+        <li><strong>Off-Grid (Isolado):</strong> Funciona de maneira 100% autônoma. O uso de um banco de baterias é o "coração" do sistema, atuando como buffer elétrico noturno e para flutuações de nuvens. Requer um dimensionamento cirúrgico de cargas.</li>
+        <li><strong>Híbrido:</strong> O melhor dos dois mundos. Conecta-se à rede para injetar excedentes, mas possui um banco de baterias acoplado (frequentemente Lítio) para garantir o funcionamento das cargas críticas (Backup) quando ocorre blackout na rede.</li>
+    </ul>
+
+    <h2>Capítulo 2 a 4 – Conceitos Elétricos: Corrente e Potência</h2>
+    <p>É vital para o projetista Off-Grid dominar a diferença entre a <strong>Potência Ativa (Watts)</strong>, que realiza trabalho útil, e a <strong>Potência Aparente (VA)</strong>. Cargas resistivas têm Fator de Potência 1. Cargas indutivas (motores) exigem que o inversor processe energia reativa.</p>
+    <div class="formula">
+        Potência (W) = Tensão (V) &times; Corrente (A)
+    </div>
+
+    <h1>MÓDULO 2 – RECURSO SOLAR E DADOS REGIONAIS</h1>
+    <h2>Capítulo 5 a 8 – HSP e o Mês Crítico no Ceará</h2>
+    <p>Horas de Sol Pico (HSP) representam a irradiação solar diária em kWh/m² traduzida como horas equivalentes de sol a 1000 W/m². No dimensionamento <strong>Off-Grid</strong>, nunca dimensionamos pela média anual, mas sempre pelo <strong>Mês Crítico</strong> (o mês com a menor radiação histórica). Para a região do Cariri e Juazeiro do Norte (CE), as HSP costumam ser altas, mas o projetista MgS System Solar sempre utilizará dados aferidos do CRESESB para garantir segurança operativa.</p>
+
+    <h1>MÓDULO 3 – LEVANTAMENTO DE CARGAS</h1>
+    <h2>Capítulo 9 a 12 – Picos de Partida e Inventário</h2>
+    <p>O inventário é a espinha dorsal do projeto isolado. Multiplicamos a potência de cada equipamento pelas suas horas de uso diário (Wh/dia). O principal desafio do engenheiro está no <strong>Capítulo 12: Cargas Indutivas</strong>. Motores de geladeiras ou bombas d'água exigem uma <strong>Corrente de Partida (Surto)</strong> de 3 a 7 vezes a corrente nominal (fator IP/IN). O inversor Off-Grid deve ser dimensionado para tolerar esse surto imediato.</p>
+    
+    <div class="info-box">
+        <strong>Nota do Projetista:</strong> O cálculo de cargas de refrigeração deve considerar o ciclo de termostato (fator de marcha), geralmente de 30% a 50%, não as 24 horas ininterruptas.
+    </div>
+
+    <h1>MÓDULO 4 – DIMENSIONAMENTO DE BATERIAS</h1>
+    <h2>Capítulos 13 a 22 – Tecnologias e Cálculo Estrutural do Banco</h2>
+    <p>A escolha da tensão do banco define a bitola dos cabos. Barramentos em 12V limitam-se a pequenos sistemas. 24V atende projetos médios (casas rurais), e 48V é o padrão para inversores pesados ou sistemas híbridos industriais para reduzir perdas resistivas (Efeito Joule).</p>
+    
+    <table>
+        <tr>
+            <th>Tecnologia de Bateria</th>
+            <th>Profundidade de Descarga (DoD)</th>
+            <th>Ciclos de Vida</th>
+        </tr>
+        <tr>
+            <td>Chumbo-Ácido / Gel / AGM</td>
+            <td>Máximo 30% a 50% diário</td>
+            <td>600 a 1.200 ciclos</td>
+        </tr>
+        <tr>
+            <td>Lítio (LiFePO4)</td>
+            <td>80% a 95% diário</td>
+            <td>3.000 a 6.000+ ciclos</td>
+        </tr>
+    </table>
+
+    <div class="formula">
+        Capacidade do Banco (Ah) = (Consumo Diário &times; Dias de Autonomia) / (Tensão do Banco &times; DoD &times; Eficiência)
+    </div>
+
+    <h1>MÓDULO 5 – DIMENSIONAMENTO DOS MÓDULOS FOTOVOLTAICOS</h1>
+    <h2>Capítulos 23 a 27 – Correção Térmica e Associação</h2>
+    <p>Associação em Série soma as tensões, Paralelo soma as correntes. É vital aplicar a correção térmica para o cálculo de Voc nos dias de inverno para não queimar o controlador de carga. Adota-se um Fator de Perda Global (Performance Ratio) em torno de 20% a 25% (ou multiplicador x 1.30 de Oversize) no arranjo Off-Grid.</p>
+
+    <h1>MÓDULO 6 – CONTROLADORES DE CARGA</h1>
+    <h2>Capítulos 28 a 32 – PWM x MPPT e as Regras de Ouro</h2>
+    <p><strong>Controlador PWM:</strong> Age como interruptor. Causa a "Regra do Lixo", desperdiçando a tensão extra da placa acima da tensão do banco. Ideal apenas para pequenos sistemas com módulos casados.</p>
+    <p><strong>Controlador MPPT:</strong> Possui conversor CC-CC e algoritmo de rastreio de potência máxima. Transforma o excedente de voltagem das placas em maior amperagem para a bateria, ganhando até 30% mais eficiência na recarga.</p>
+
+    <h1>MÓDULO 7 – INVERSORES OFF-GRID E HÍBRIDOS</h1>
+    <h2>Capítulos 33 a 37 – Escolha do Inversor</h3>
+    <p>Inversores de <strong>Onda Senoidal Pura</strong> são OBRIGATÓRIOS para a MgS System Solar em residências. Inversores de onda modificada queimam fontes de notebook, geram ruído em som e fritam motores de ventilador e geladeira. O inversor deve ser dimensionado com 20% a 30% de folga acima do uso simultâneo contínuo e ter capacidade documentada para suportar a potência de surto (pico) de todos os motores listados no inventário.</p>
+
+    <h1>MÓDULOS 8 a 12 – PROTEÇÕES E ANEXOS</h1>
+    <p>Utilização mandatória de fusíveis tipo faca NH ou disjuntores CC de alta capacidade de interrupção próximos ao banco de baterias. O dimensionamento de cabos CC deve garantir queda de tensão menor que 3% entre painel e controlador, e menor que 1% entre bateria e inversor.</p>
+    <p>O Manual completo da MgS System Solar exige o uso das diretrizes da NBR 5410 e NBR 16690 para instalações fotovoltaicas seguras e duráveis em solo brasileiro.</p>
+
+</body>
+</html>
+"""
+
+# Salvar como PDF
+pdf_path = "Apostila_MgS_System_Solar_Completa.pdf"
+html_path = "temp_apostila.html"
+
+with open(html_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+HTML(html_path).write_pdf(pdf_path)
+
+if os.path.exists(html_path):
+    os.remove(html_path)
+
+print(f"PDF Successfully Generated: {pdf_path}")
